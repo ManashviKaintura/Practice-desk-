@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: #f6f7f9; color: #111827; }
+body { font-family: Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 22px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center rounded-md border border-rule bg-white px-3.5 py-1.5 text-sm font-medium text-ink shadow-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-accent bg-accent text-white hover:bg-blue-700; }
+  .input { @apply rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100; }
+  .tbl { @apply w-full border-collapse text-sm; }
+  .tbl th { @apply border-b border-rule bg-gray-50 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+  .tbl td { @apply border-b border-rule px-4 py-3 align-top; }
+  .tbl tr:last-child td { @apply border-b-0; }
+  .tbl tr.click:hover td { @apply cursor-pointer bg-blue-50/50; }
+  .panel { @apply overflow-hidden rounded-lg border border-rule bg-white shadow-sm; }
+  .panel-h { @apply border-b border-rule bg-white px-4 py-3 text-sm font-semibold text-ink; }
+  .link { @apply text-accent hover:underline; }
+}
