@@ -1,0 +1,57 @@
+name: practicedesk
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pd
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pd-dev-password}
+      POSTGRES_DB: practicedesk
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pd -d practicedesk"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    env_file: [{path: .env, required: false}]
+    environment: &appenv
+      PD_DATABASE_URL: postgresql+psycopg2://pd:${POSTGRES_PASSWORD:-pd-dev-password}@db:5432/practicedesk
+      PD_REDIS_URL: redis://redis:6379/0
+      PD_QUEUE_BACKEND: celery
+      PD_STORAGE_DIR: /data/files
+      PD_JWT_SECRET: ${PD_JWT_SECRET:-dev-only-change-me-dev-only-change-me}
+      PD_CORS_ORIGINS: ${PD_CORS_ORIGINS:-http://localhost:3000}
+      PD_ENABLE_FAULT_INJECTION: ${PD_ENABLE_FAULT_INJECTION:-false}
+      HF_HOME: /data/hf
+    ports: ["8000:8000"]
+    volumes: [files:/data]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/healthz"]
+      interval: 5s
+      retries: 30
+  worker:
+    build: ./backend
+    command: celery -A app.celery_app.celery worker --loglevel=INFO --concurrency=2
+    environment: *appenv
+    volumes: [files:/data]
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes:
+  pgdata:
+  files:
